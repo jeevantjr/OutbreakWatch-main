@@ -1,0 +1,24 @@
+{
+  "name": "OutbreakWatch — Community Health Early Warning System",
+  "short_name": "OutbreakWatch",
+  "description": "Offline-first PWA for community disease surveillance, symptom reporting, and outbreak early warning. Built for low-resource field settings. Developed by Dr. T. Jeevaraj — drjeevaraj.com",
+  "start_url": "/OutbreakWatch/index.html",
+  "display": "standalone",
+  "background_color": "#f0f6fb",
+  "theme_color": "#005fa3",
+  "orientation": "portrait",
+  "lang": "en-US",
+  "categories": ["health", "medical", "utilities"],
+  "icons": [
+    {
+      "src": "images/aaa.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "images/aaa.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

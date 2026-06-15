@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outbreak Alerts — OutbreakWatch</title>
+  <meta name="theme-color" content="#005fa3" />
+  <link rel="icon" href="images/aaa.png" type="image/png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue: #005fa3; --blue-dk: #003d6b; --teal: #00a8c8;
+      --green: #1a8a4e; --red: #c0392b; --amber: #d4730a;
+      --bg: #f0f6fb; --card: #fff; --text: #1a2a3a; --muted: #5a6a7a;
+      --border: #cddbe8; --shadow: 0 2px 14px rgba(0,60,130,0.10); --radius: 14px;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    .navbar {
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;
+      background: linear-gradient(135deg, var(--blue-dk) 0%, var(--blue) 100%);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    }
+    .nav-container { display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.5rem; max-width: 1200px; margin: auto; flex-wrap: wrap; gap: 0.5rem; }
+    .nav-logo { font-weight: 800; font-size: 1.3rem; color: #fff; }
+    .nav-links { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+    .nav-links a { color: rgba(255,255,255,0.9); text-decoration: none; font-weight: 500; font-size: 0.88rem; padding: 0.4em 0.85em; border-radius: 6px; transition: background 0.2s; }
+    .nav-links a:hover, .nav-links a.active { background: rgba(255,255,255,0.2); }
+    .menu-toggle { display: none; color: #fff; font-size: 1.5rem; cursor: pointer; background: none; border: none; }
+
+    .page-hero {
+      background: linear-gradient(160deg, var(--blue-dk) 0%, var(--blue) 60%, #0088b0 100%);
+      color: #fff; padding: 8rem 1.5rem 3.5rem; text-align: center;
+    }
+    .page-hero h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 800; letter-spacing: -0.4px; margin-bottom: 0.5rem; }
+    .page-hero p { font-size: 1rem; opacity: 0.85; max-width: 520px; margin: 0 auto; line-height: 1.6; }
+
+    main { flex: 1; max-width: 1000px; margin: 0 auto; padding: 2.5rem 1.2rem; width: 100%; }
+
+    /* Summary stat cards */
+    .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .summary-card {
+      background: var(--card); border-radius: 10px; border: 1px solid var(--border);
+      padding: 1.1rem 1.2rem; box-shadow: var(--shadow); text-align: center;
+    }
+    .summary-card .num { font-size: 1.8rem; font-weight: 800; line-height: 1; margin-bottom: 0.3rem; }
+    .summary-card .label { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .card-danger  { border-top: 4px solid var(--red);   } .card-danger  .num { color: var(--red); }
+    .card-warning { border-top: 4px solid var(--amber); } .card-warning .num { color: var(--amber); }
+    .card-safe    { border-top: 4px solid var(--green); } .card-safe    .num { color: var(--green); }
+    .card-total   { border-top: 4px solid var(--blue);  } .card-total   .num { color: var(--blue); }
+
+    /* Filter tabs */
+    .filter-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .tab-btn {
+      background: var(--card); border: 1px solid var(--border); border-radius: 50px;
+      padding: 0.4rem 1.1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      color: var(--muted); transition: all 0.15s; font-family: inherit;
+    }
+    .tab-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    /* Table */
+    .table-card {
+      background: var(--card); border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .table-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.4rem; border-bottom: 1px solid var(--border); background: #fafcff;
+      flex-wrap: wrap; gap: 0.5rem;
+    }
+    .table-header h2 { font-size: 1rem; font-weight: 700; color: var(--blue); }
+    .live-indicator { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--muted); }
+    .live-dot { width: 8px; height: 8px; background: #27ae60; border-radius: 50%; animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 580px; }
+    th {
+      background: var(--bg); font-size: 0.74rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted);
+      padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    td { padding: 0.85rem 1rem; font-size: 0.9rem; border-bottom: 1px solid #eef2f7; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f7fafd; }
+
+    .badge { display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 50px; padding: 0.2rem 0.7rem; font-size: 0.73rem; font-weight: 700; }
+    .badge-danger  { background: #fde8e8; color: #8a0e0e; }
+    .badge-warning { background: #fff3e0; color: #7a4500; }
+    .badge-safe    { background: #e8f5e9; color: #1b5e20; }
+
+    .symptoms-list { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+    .sym-tag { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.1rem 0.5rem; font-size: 0.75rem; color: var(--muted); }
+
+    footer {
+      background: var(--blue-dk); color: rgba(255,255,255,0.75);
+      text-align: center; padding: 1.8rem 1.5rem; font-size: 0.85rem; margin-top: auto;
+    }
+    footer a { color: rgba(255,255,255,0.85); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; width: 100%; flex-direction: column; background: rgba(0,40,80,0.97); padding: 0.75rem 1rem; border-radius: 0 0 10px 10px; }
+      .nav-links.show { display: flex; }
+      .menu-toggle { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <div class="nav-logo">🦠 OutbreakWatch</div>
+      <button class="menu-toggle" onclick="toggleMenu()" aria-label="Toggle menu">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="report.html">Report Symptoms</a>
+        <a href="alerts.html" class="active">Alerts</a>
+        <a href="analytics.html">Data Dashboard</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-hero">
+    <h1>🚨 Live Outbreak Alerts</h1>
+    <p>Zone-level summary of community symptom reports and automated alert status. Updated in real time.</p>
+  </div>
+
+  <main>
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+      <div class="summary-card card-total">
+        <div class="num">14</div><div class="label">Zones Monitored</div>
+      </div>
+      <div class="summary-card card-danger">
+        <div class="num">3</div><div class="label">Possible Outbreak</div>
+      </div>
+      <div class="summary-card card-warning">
+        <div class="num">5</div><div class="label">Warning</div>
+      </div>
+      <div class="summary-card card-safe">
+        <div class="num">6</div><div class="label">All Clear</div>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+      <button class="tab-btn active" data-filter="all"     onclick="filterAlerts('all')">All Zones</button>
+      <button class="tab-btn"        data-filter="danger"  onclick="filterAlerts('danger')">🔴 Possible Outbreak</button>
+      <button class="tab-btn"        data-filter="warning" onclick="filterAlerts('warning')">🟠 Warning</button>
+      <button class="tab-btn"        data-filter="safe"    onclick="filterAlerts('safe')">🟢 All Clear</button>
+    </div>
+
+    <!-- Alert Table -->
+    <div class="table-card">
+      <div class="table-header">
+        <h2>Zone-by-Zone Alert Summary</h2>
+        <div class="live-indicator"><div class="live-dot"></div> Demo data — connect your data source to go live</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Zone / Division</th>
+              <th>Symptoms Reported</th>
+              <th>Fever</th>
+              <th>Rash</th>
+              <th>Cases</th>
+              <th>Alert</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="alertTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 <strong>OutbreakWatch</strong> — Community Health Early Warning System &nbsp;·&nbsp; Sri Lanka</p>
+    <p style="font-size:0.82rem; margin-top:0.4rem;">
+      Built by <a href="https://drjeevaraj.com" target="_blank" rel="noopener"><strong>Dr. T. Jeevaraj</strong></a>
+      &nbsp;·&nbsp; MBBS, MCGP, MSc Biomedical Informatics &nbsp;·&nbsp; MD Health Informatics Trainee
+    </p>
+    <div style="display:flex; gap:1.2rem; justify-content:center; flex-wrap:wrap; margin-top:0.5rem; font-size:0.82rem;">
+      <a href="index.html">Home</a>
+      <a href="report.html">Submit a Report</a>
+      <a href="analytics.html">Dashboard</a>
+      <a href="https://drjeevaraj.com/cv.html" target="_blank" rel="noopener">Developer CV</a>
+      <a href="https://drjeevaraj.com" target="_blank" rel="noopener">drjeevaraj.com</a>
+    </div>
+  </footer>
+
+  <script>
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('show');
+    }
+
+    var alertData = [
+      { zone: "Northern Zone — Sector A", symptoms: ["Fever","Rash","Vomiting"], fever: 18, rash: 12, cases: 24, alert: "Possible Outbreak", score: 91 },
+      { zone: "Eastern Coastal Division",  symptoms: ["Fever","Diarrhea"],        fever: 14, rash: 2,  cases: 16, alert: "Possible Outbreak", score: 78 },
+      { zone: "Hilltop District",          symptoms: ["Fever","Cough","Rash"],    fever: 11, rash: 9,  cases: 19, alert: "Possible Outbreak", score: 74 },
+      { zone: "Central Market Zone",       symptoms: ["Fever","Headache"],        fever: 9,  rash: 1,  cases: 10, alert: "Warning",           score: 55 },
+      { zone: "Riverside GN Division",     symptoms: ["Vomiting","Diarrhea"],     fever: 3,  rash: 0,  cases: 8,  alert: "Warning",           score: 48 },
+      { zone: "Southern Lowlands",         symptoms: ["Fever"],                   fever: 7,  rash: 0,  cases: 7,  alert: "Warning",           score: 42 },
+      { zone: "Port Area Division",        symptoms: ["Cough"],                   fever: 5,  rash: 1,  cases: 6,  alert: "Warning",           score: 38 },
+      { zone: "Uptown Residential",        symptoms: ["Fever"],                   fever: 4,  rash: 0,  cases: 5,  alert: "Warning",           score: 33 },
+      { zone: "Western Agricultural Zone", symptoms: ["Headache"],                fever: 2,  rash: 0,  cases: 3,  alert: "All Clear",         score: 12 },
+      { zone: "Forest Buffer Area",        symptoms: ["Cough"],                   fever: 1,  rash: 0,  cases: 2,  alert: "All Clear",         score: 8  },
+      { zone: "South Industrial Sector",   symptoms: [],                          fever: 0,  rash: 0,  cases: 0,  alert: "All Clear",         score: 0  },
+      { zone: "Mid-Valley Division",       symptoms: ["Fever"],                   fever: 1,  rash: 0,  cases: 1,  alert: "All Clear",         score: 5  },
+      { zone: "Outer Ring Zone",           symptoms: [],                          fever: 0,  rash: 0,  cases: 0,  alert: "All Clear",         score: 0  },
+      { zone: "Airport Corridor",          symptoms: ["Fever"],                   fever: 2,  rash: 0,  cases: 2,  alert: "All Clear",         score: 10 }
+    ];
+
+    function badgeClass(alert) {
+      if (alert.includes('Possible')) return 'badge-danger';
+      if (alert.includes('Warning'))  return 'badge-warning';
+      return 'badge-safe';
+    }
+    function icon(alert) {
+      if (alert.includes('Possible')) return '🔴';
+      if (alert.includes('Warning'))  return '🟠';
+      return '🟢';
+    }
+    function rowFilter(alert) {
+      if (alert.includes('Possible')) return 'danger';
+      if (alert.includes('Warning'))  return 'warning';
+      return 'safe';
+    }
+
+    function renderTable(filter) {
+      var tbody = document.getElementById('alertTable');
+      tbody.innerHTML = '';
+      alertData.forEach(function(row) {
+        if (filter !== 'all' && rowFilter(row.alert) !== filter) return;
+        var syms = row.symptoms.length > 0
+          ? row.symptoms.map(function(s){ return '<span class="sym-tag">' + s + '</span>'; }).join('')
+          : '<span class="sym-tag" style="color:#aaa;">None</span>';
+        var tr = document.createElement('tr');
+        tr.dataset.filter = rowFilter(row.alert);
+        tr.innerHTML = [
+          '<td><strong>' + row.zone + '</strong></td>',
+          '<td><div class="symptoms-list">' + syms + '</div></td>',
+          '<td>' + row.fever + '</td>',
+          '<td>' + row.rash + '</td>',
+          '<td>' + row.cases + '</td>',
+          '<td><span class="badge ' + badgeClass(row.alert) + '">' + icon(row.alert) + ' ' + row.alert + '</span></td>',
+          '<td><strong>' + row.score + '</strong></td>'
+        ].join('');
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterAlerts(filter) {
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      renderTable(filter);
+    }
+
+    renderTable('all');
+  </script>
+</body>
+</html>
